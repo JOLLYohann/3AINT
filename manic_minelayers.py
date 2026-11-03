@@ -157,7 +157,7 @@ class ManicMinelayers:
         joueurs = {1: joueur1, 2: joueur2}
         self.reinitialiser()
         while not self.est_termine():
-            coup = joueurs[self.__joueur_courant].choisir_coup(self)
+            coup = joueurs[self.__joueur_courant].choisir_coup()
             if coup is None:
                 return None
             self.jouer(coup)
