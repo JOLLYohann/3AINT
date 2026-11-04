@@ -1,6 +1,7 @@
 import random
  
- 
+ from manic_minelayers import ManicMinelayers
+
 class stupidBot:
     """Joueur qui joue aléatoirement parmi les coups licites."""
  
