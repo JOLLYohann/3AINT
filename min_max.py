@@ -11,20 +11,17 @@ class minMax:
         self.__elagage = elagage
         self.__heuristique = heuristique 
 
-    # fonction d'utilité : appelée uniquement quand la position est finale
     def utilite(self, position) -> float:
         gagnant = position.vainqueur()
         if gagnant == 1:
             return 1000
         if gagnant == 2:
             return -1000
-        return 0  # Match nul
+        return 0
 
-    # heuristique 1 différence du nombre de sauts possibles de chaque pion
     def heuristique1(self, position) -> float:
         return float(position.nb_deplacements(1) - position.nb_deplacements(2))
 
-    # distance entre le pion du joueur et chaque case vide qu'il peut atteindre
     def distances_depuis(self, position, joueur: int) -> dict[tuple[int, int], int]:
         depart = position.position_pion(joueur)
         if depart is None:
@@ -42,7 +39,6 @@ class minMax:
                     file.append(voisine)
         return distances
 
-    # heuristique 2 nombre de cases que le joueur 1 atteint avant le joueur 2 moins le nombre de cases que le joueur 2 atteint avant le joueur 1
     def heuristique2(self, position) -> float:
         if position.position_pion(1) is None or position.position_pion(2) is None:
             return 0
@@ -57,20 +53,17 @@ class minMax:
                 score -= 1
         return float(score)
 
-    # fonction heuristique : toujours du point de vue du Joueur 1 (MAX)
     def heuristique(self, position) -> float:
         if self.__heuristique == 1:
             return self.heuristique1(position)
         elif self.__heuristique == 2:
             return self.heuristique2(position)
 
-    # crée et retourne positionNouvelle en jouant coup
     def joueCoup(self, position, joueur: int, coup: tuple[int, int]) -> ManicMinelayers:
         position_nouvelle = position.copie()
         position_nouvelle.jouer(coup)
         return position_nouvelle
 
-    # MinMax
     def executer_minMax(
         self,
         position,
@@ -79,52 +72,39 @@ class minMax:
         alpha: float = -math.inf,
         beta: float = math.inf
     ) -> tuple[float, tuple[int, int] | None]:
-
-        # SI position est finale ALORS RETOURNER utilité, None
         if position.est_termine():
             return self.utilite(position), None
-
-        # SINON SI profondeur == 0 ALORS RETOURNER heuristique, None
         elif profondeur == 0:
             return self.heuristique(position), None
-
-        # SINON SI joueur == 1 (Joueur MAX)
-        elif joueur == 1:  # MAX
+        elif joueur == 1:
             valeurMaxi = -math.inf
             coupMaxi = None
             for coup in position.coups_legaux():
                 positionNouvelle = self.joueCoup(position, joueur, coup)
-                valeur, _ = self.executer_minMax(positionNouvelle, 2, profondeur - 1, alpha, beta)  # on met l'adversaire en paramètre donc ici, 2 (MIN)
-
+                valeur, _ = self.executer_minMax(positionNouvelle, 2, profondeur - 1, alpha, beta)
                 if valeur > valeurMaxi:
                     valeurMaxi = valeur
                     coupMaxi = coup
-
                 if self.__elagage:
                     alpha = max(alpha, valeur)
                     if valeur >= beta:
                         return valeurMaxi, coupMaxi
             return valeurMaxi, coupMaxi
-
-        # SINON (joueur == 2, Joueur MIN)
-        else:  # MIN
+        else:
             valeurMini = math.inf
             coupMini = None
             for coup in position.coups_legaux():
                 positionNouvelle = self.joueCoup(position, joueur, coup)
-                valeur, _ = self.executer_minMax(positionNouvelle, 1, profondeur - 1, alpha, beta)  # on met l'adversaire en paramètre donc ici, 1 (MAX)
-
+                valeur, _ = self.executer_minMax(positionNouvelle, 1, profondeur - 1, alpha, beta)
                 if valeur < valeurMini:
                     valeurMini = valeur
                     coupMini = coup
-
                 if self.__elagage:
                     beta = min(beta, valeur)
                     if valeur <= alpha:
                         return valeurMini, coupMini
             return valeurMini, coupMini
 
-    # méthode commune à toutes les classes de joueurs 
     def choisir_coup(self) -> tuple[int, int]:
         _, coup = self.executer_minMax(self.__jeu, self.__joueur, self.__profondeur_max)
         return coup

@@ -1,8 +1,6 @@
 from manic_minelayers import ManicMinelayers
 
 class human:
-    """Joueur humain : demande la case visée (ligne et colonne, numérotées à partir de 1)."""
- 
     def __init__(self, jeu, joueur: int = 1):
         self.__jeu = jeu
         self.__joueur = joueur
