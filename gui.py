@@ -111,7 +111,7 @@ class GUI:
             clock.tick(60)
 
     def lancer_partie(self, joueur1, joueur2):
-        jeu = self.jeu
+        jeu = self.__jeu
         joueurs = {1: joueur1, 2: joueur2}
         jeu.reinitialiser()
         while not jeu.est_termine():
@@ -121,5 +121,5 @@ class GUI:
             if coup is None:
                 return None
             jeu.jouer(coup)
-        self.__attendre_fin()
+        self.attendre_fin()
         return jeu.vainqueur()
