@@ -1,19 +1,14 @@
 from manic_minelayers import ManicMinelayers
 
 class human:
-    def __init__(self, jeu, joueur: int = 1):
+    def __init__(self, jeu, joueur: int = 1, interface=None):
         self.__jeu = jeu
         self.__joueur = joueur
+        self.__interface = interface
  
     def choisir_coup(self) -> tuple[int, int]:
+        coups = self.__jeu.coups_legaux(self.__joueur)
         while True:
-            saisie = input(f"Joueur {self.__joueur}, choisissez une case "
-                           f"(ligne colonne, ex : 3 1) : ").split()
-            try:
-                coup = (int(saisie[0]) - 1, int(saisie[1]) - 1)
-            except (ValueError, IndexError):
-                print("Entrée invalide : entrez deux nombres (ligne puis colonne).")
-                continue
-            if coup in self.__jeu.coups_legaux(self.__joueur):
-                return coup
-            print("Coup impossible (case occupée ou marquée).")
+            case = self.__interface.attendre_clic(coups)
+            if case in coups:
+                return case

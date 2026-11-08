@@ -32,7 +32,7 @@ class minMax:
         while i < len(file):
             case = file[i]
             i += 1
-            for dl, dc in position.get_sauts_cavalier():
+            for dl, dc in position.sauts_cavalier():
                 voisine = (case[0] + dl, case[1] + dc)
                 if (0 <= voisine[0] < position.nb_lignes() and 0 <= voisine[1] < position.nb_colonnes() and position.est_vide(*voisine) and voisine not in distances):
                     distances[voisine] = distances[case] + 1

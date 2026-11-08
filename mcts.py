@@ -6,7 +6,7 @@ from manic_minelayers import ManicMinelayers
 from sommet import sommet
 
 class mcts:
-    def __init__(self, jeu: ManicMinelayers, joueur: int = 1, iterations_max: int = 1000,
+    def __init__(self, jeu, joueur: int = 1, iterations_max: int = 1000,
                  temperature: float = math.sqrt(2), temps_max: float | None = None):
         self.__jeu = jeu
         self.__joueur = joueur
