@@ -13,7 +13,6 @@ if __name__ == "__main__":
     jeu = ManicMinelayers()
     interface = GUI(jeu, ecran)
 
-    # exemple : un humain (joueur 1, à la souris) contre la tactique gloutonne (joueur 2)
     joueur1 = human(jeu, 1, interface)
     joueur2 = mcts(jeu, 2)
 
