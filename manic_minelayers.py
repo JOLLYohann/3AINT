@@ -44,6 +44,9 @@ class ManicMinelayers:
     def nul(self):
         return self.__nul
 
+    def sauts_cavalier(self):
+        return self.__sauts_cavalier
+
     def nb_lignes(self):
         return self.__nb_lignes
 
