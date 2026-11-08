@@ -73,15 +73,6 @@ class GUI:
         self.screen.blit(texte, (10, 10))
 
     def attendre_clic(self, coups):
-        """
-        Attend un clic souris sur le plateau et renvoie la case cliquée.
-
-        Args:
-            coups: liste des cases jouables [(ligne, col), ...] à surligner.
-
-        Returns:
-            (ligne, colonne) de la case cliquée (indexés à partir de 0).
-        """
         m, n = self.__jeu.nb_lignes(), self.__jeu.nb_colonnes()
         largeur, hauteur = self.screen.get_size()
         marge = min(largeur, hauteur) // 10
@@ -105,3 +96,30 @@ class GUI:
             self.afficher(coups_jouables=coups)
             pygame.display.flip()
             clock.tick(60)
+    
+    def attendre_fin(self):
+        clock = pygame.time.Clock()
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    raise SystemExit
+                if event.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN):
+                    return
+            self.afficher()
+            pygame.display.flip()
+            clock.tick(60)
+
+    def lancer_partie(self, joueur1, joueur2):
+        jeu = self.jeu
+        joueurs = {1: joueur1, 2: joueur2}
+        jeu.reinitialiser()
+        while not jeu.est_termine():
+            self.afficher()
+            pygame.display.flip()
+            coup = joueurs[jeu.joueur_courant()].choisir_coup()
+            if coup is None:
+                return None
+            jeu.jouer(coup)
+        self.__attendre_fin()
+        return jeu.vainqueur()
