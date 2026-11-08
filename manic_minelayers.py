@@ -16,7 +16,6 @@ class ManicMinelayers:
         self.__positions = {}
         self.__joueur_courant = 1
         self.__vainqueur = None
-        self.__historique = []
         self.reinitialiser()
 
     def reinitialiser(self):
@@ -24,7 +23,6 @@ class ManicMinelayers:
         self.__positions = {1: None, 2: None}
         self.__joueur_courant = 1
         self.__vainqueur = None
-        self.__historique = []
 
     def copie(self):
         autre = ManicMinelayers(self.__nb_lignes, self.__nb_colonnes)
@@ -32,14 +30,7 @@ class ManicMinelayers:
         autre.__positions = dict(self.__positions)
         autre.__joueur_courant = self.__joueur_courant
         autre.__vainqueur = self.__vainqueur
-        autre.__historique = list(self.__historique)
         return autre
-
-    def vide(self):
-        return self.__vide
-
-    def marque(self):
-        return self.__marque
 
     def nul(self):
         return self.__nul
@@ -65,14 +56,8 @@ class ManicMinelayers:
     def en_placement(self):
         return self.__positions[self.__joueur_courant] is None
 
-    def nb_coups_joues(self):
-        return len(self.__historique)
-
-    def adversaire(self, joueur):
+    def __adversaire(self, joueur):
         return 3 - joueur
-
-    def case(self, ligne, colonne):
-        return self.__grille[ligne][colonne]
 
     def est_vide(self, ligne, colonne):
         return self.__grille[ligne][colonne] == self.__vide
@@ -80,13 +65,10 @@ class ManicMinelayers:
     def est_marque(self, ligne, colonne):
         return self.__grille[ligne][colonne] == self.__marque
 
-    def plateau(self):
-        return tuple(tuple(ligne) for ligne in self.__grille)
-
     def position_pion(self, joueur):
         return self.__positions[joueur]
 
-    def colonne_depart(self, joueur):
+    def __colonne_depart(self, joueur):
         return 0 if joueur == 1 else self.__nb_colonnes - 1
 
     def __est_dans_plateau(self, ligne, colonne):
@@ -107,7 +89,7 @@ class ManicMinelayers:
         j = self.__joueur_courant if joueur is None else joueur
         position = self.__positions[j]
         if position is None:
-            c = self.colonne_depart(j)
+            c = self.__colonne_depart(j)
             return [(l, c) for l in range(self.__nb_lignes) if self.__grille[l][c] == self.__vide]
         return self.__sauts_depuis(position)
 
@@ -127,22 +109,8 @@ class ManicMinelayers:
             self.__grille[ancienne[0]][ancienne[1]] = self.__marque
         self.__grille[coup[0]][coup[1]] = joueur
         self.__positions[joueur] = coup
-        self.__historique.append((joueur, ancienne, coup))
-        self.__joueur_courant = self.adversaire(joueur)
+        self.__joueur_courant = self.__adversaire(joueur)
         self.__mettre_a_jour_resultat()
-
-    def annuler_coup(self):
-        if not self.__historique:
-            raise ValueError("Aucun coup à annuler.")
-        joueur, ancienne, coup = self.__historique.pop()
-        self.__grille[coup[0]][coup[1]] = self.__vide
-        if ancienne is None:
-            self.__positions[joueur] = None
-        else:
-            self.__grille[ancienne[0]][ancienne[1]] = joueur
-            self.__positions[joueur] = ancienne
-        self.__joueur_courant = joueur
-        self.__vainqueur = None
 
     def __mettre_a_jour_resultat(self):
         if self.__positions[1] is None or self.__positions[2] is None:

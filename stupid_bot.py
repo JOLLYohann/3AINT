@@ -1,6 +1,4 @@
 import random
- 
-from manic_minelayers import ManicMinelayers
 
 class stupidBot:
     def __init__(self, jeu, joueur: int = 2):

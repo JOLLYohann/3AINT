@@ -1,6 +1,4 @@
 import math
-import random
-import time
 
 from manic_minelayers import ManicMinelayers
 
@@ -21,10 +19,7 @@ class sommet:
     def get_position(self) -> ManicMinelayers:
         return self.__position
 
-    def get_joueur(self) -> int:
-        return self.__joueur
-
-    def get_joueur_precedent(self) -> int:
+    def __joueur_precedent(self) -> int:
         return 3 - self.__joueur
 
     def get_parent(self) -> "sommet | None":
@@ -38,9 +33,6 @@ class sommet:
 
     def get_N(self) -> int:
         return self.__N
-
-    def get_U(self) -> int:
-        return self.__U  
 
     def get_coups_non_traites(self) -> list[tuple[int, int]]:
         return self.__coups_non_traites
@@ -56,7 +48,7 @@ class sommet:
 
     def mettre_a_jour(self, resultat: int):
         self.__N += 1
-        if resultat == self.get_joueur_precedent():
+        if resultat == self.__joueur_precedent():
             self.__U += 1
 
     def ajouter_enfant(self, coup: tuple[int, int]) -> "sommet":

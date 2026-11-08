@@ -1,5 +1,3 @@
-from manic_minelayers import ManicMinelayers
-
 class human:
     def __init__(self, jeu, joueur: int = 1, interface=None):
         self.__jeu = jeu

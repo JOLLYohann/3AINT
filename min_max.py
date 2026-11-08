@@ -9,9 +9,9 @@ class minMax:
         self.__joueur = joueur 
         self.__profondeur_max = profondeur_max
         self.__elagage = elagage
-        self.__heuristique = heuristique 
+        self.__numero_heuristique = heuristique 
 
-    def utilite(self, position) -> float:
+    def __utilite(self, position) -> float:
         gagnant = position.vainqueur()
         if gagnant == 1:
             return 1000
@@ -19,10 +19,10 @@ class minMax:
             return -1000
         return 0
 
-    def heuristique1(self, position) -> float:
+    def __heuristique1(self, position) -> float:
         return float(position.nb_deplacements(1) - position.nb_deplacements(2))
 
-    def distances_depuis(self, position, joueur: int) -> dict[tuple[int, int], int]:
+    def __distances_depuis(self, position, joueur: int) -> dict[tuple[int, int], int]:
         depart = position.position_pion(joueur)
         if depart is None:
             return {}
@@ -39,11 +39,11 @@ class minMax:
                     file.append(voisine)
         return distances
 
-    def heuristique2(self, position) -> float:
+    def __heuristique2(self, position) -> float:
         if position.position_pion(1) is None or position.position_pion(2) is None:
             return 0
-        distances_1 = self.distances_depuis(position, 1)
-        distances_2 = self.distances_depuis(position, 2)
+        distances_1 = self.__distances_depuis(position, 1)
+        distances_2 = self.__distances_depuis(position, 2)
         score = 0
         for case, d1 in distances_1.items():
             if d1 > 0 and (case not in distances_2 or d1 < distances_2[case]):
@@ -53,18 +53,18 @@ class minMax:
                 score -= 1
         return float(score)
 
-    def heuristique(self, position) -> float:
-        if self.__heuristique == 1:
-            return self.heuristique1(position)
-        elif self.__heuristique == 2:
-            return self.heuristique2(position)
+    def __heuristique(self, position) -> float:
+        if self.__numero_heuristique == 1:
+            return self.__heuristique1(position)
+        elif self.__numero_heuristique == 2:
+            return self.__heuristique2(position)
 
-    def joueCoup(self, position, joueur: int, coup: tuple[int, int]) -> ManicMinelayers:
+    def __joueCoup(self, position, coup: tuple[int, int]) -> ManicMinelayers:
         position_nouvelle = position.copie()
         position_nouvelle.jouer(coup)
         return position_nouvelle
 
-    def executer_minMax(
+    def __executer_minMax(
         self,
         position,
         joueur: int, 
@@ -73,15 +73,15 @@ class minMax:
         beta: float = math.inf
     ) -> tuple[float, tuple[int, int] | None]:
         if position.est_termine():
-            return self.utilite(position), None
+            return self.__utilite(position), None
         elif profondeur == 0:
-            return self.heuristique(position), None
+            return self.__heuristique(position), None
         elif joueur == 1:
             valeurMaxi = -math.inf
             coupMaxi = None
             for coup in position.coups_legaux():
-                positionNouvelle = self.joueCoup(position, joueur, coup)
-                valeur, _ = self.executer_minMax(positionNouvelle, 2, profondeur - 1, alpha, beta)
+                positionNouvelle = self.__joueCoup(position, coup)
+                valeur, _ = self.__executer_minMax(positionNouvelle, 2, profondeur - 1, alpha, beta)
                 if valeur > valeurMaxi:
                     valeurMaxi = valeur
                     coupMaxi = coup
@@ -94,8 +94,8 @@ class minMax:
             valeurMini = math.inf
             coupMini = None
             for coup in position.coups_legaux():
-                positionNouvelle = self.joueCoup(position, joueur, coup)
-                valeur, _ = self.executer_minMax(positionNouvelle, 1, profondeur - 1, alpha, beta)
+                positionNouvelle = self.__joueCoup(position, coup)
+                valeur, _ = self.__executer_minMax(positionNouvelle, 1, profondeur - 1, alpha, beta)
                 if valeur < valeurMini:
                     valeurMini = valeur
                     coupMini = coup
@@ -106,5 +106,5 @@ class minMax:
             return valeurMini, coupMini
 
     def choisir_coup(self) -> tuple[int, int]:
-        _, coup = self.executer_minMax(self.__jeu, self.__joueur, self.__profondeur_max)
+        _, coup = self.__executer_minMax(self.__jeu, self.__joueur, self.__profondeur_max)
         return coup
